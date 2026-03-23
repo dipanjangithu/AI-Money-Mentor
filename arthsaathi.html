@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AarthSaathi — Your AI Money Mentor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #232334;
+    --gold: #c9a84c;
+    --gold-light: #e8c96e;
+    --gold-dim: rgba(201,168,76,0.15);
+    --emerald: #2ecc8a;
+    --emerald-dim: rgba(46,204,138,0.12);
+    --coral: #ff6b6b;
+    --sky: #5ea8ff;
+    --sky-dim: rgba(94,168,255,0.12);
+    --text: #f0ede6;
+    --text-muted: #7a7a95;
+    --text-dim: #4a4a62;
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* ─── NAV ─────────────────────────────────────────────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 40px;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--font-display);
+    font-size: 22px; font-weight: 700;
+    color: var(--gold);
+    text-decoration: none;
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--gold), #7a5a1e);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+
+  .nav-tabs {
+    display: flex; gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+  }
+
+  .nav-tab {
+    padding: 8px 18px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 13px; font-weight: 500;
+    color: var(--text-muted);
+    transition: all 0.2s;
+    border: none; background: none;
+    font-family: var(--font-body);
+  }
+
+  .nav-tab.active {
+    background: var(--gold-dim);
+    color: var(--gold-light);
+    border: 1px solid rgba(201,168,76,0.3);
+  }
+
+  .nav-tag {
+    background: linear-gradient(135deg, var(--gold), #a07830);
+    color: #0a0a0f;
+    font-size: 10px; font-weight: 700;
+    padding: 4px 12px; border-radius: 20px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* ─── MAIN LAYOUT ─────────────────────────────────────── */
+  .app {
+    padding-top: 73px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .page { display: none; }
+  .page.active { display: flex; flex-direction: column; }
+
+  /* ─── HERO ────────────────────────────────────────────── */
+  .hero {
+    position: relative;
+    padding: 80px 40px 60px;
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 400px;
+    background: radial-gradient(ellipse, rgba(201,168,76,0.08) 0%, transparent 70%);
+    top: 0; left: 50%; transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px; font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+    padding: 6px 16px;
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 20px;
+    background: var(--gold-dim);
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 5vw, 62px);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 20px;
+    max-width: 700px;
+  }
+
+  .hero-title em { font-style: italic; color: var(--gold); }
+
+  .hero-sub {
+    font-size: 18px; font-weight: 300;
+    color: var(--text-muted);
+    max-width: 540px;
+    margin-bottom: 40px;
+    line-height: 1.7;
+  }
+
+  .hero-cta {
+    display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold), #a07830);
+    color: #0a0a0f;
+    border: none; border-radius: 12px;
+    padding: 14px 28px;
+    font-size: 15px; font-weight: 600;
+    font-family: var(--font-body);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 8px;
+    text-decoration: none;
+  }
+
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(201,168,76,0.3); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 28px;
+    font-size: 15px; font-weight: 500;
+    font-family: var(--font-body);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ─── STATS BAR ───────────────────────────────────────── */
+  .stats-bar {
+    display: flex; gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin: 0 40px 60px;
+    background: var(--surface);
+  }
+
+  .stat-item {
+    flex: 1; padding: 24px 28px;
+    border-right: 1px solid var(--border);
+  }
+  .stat-item:last-child { border-right: none; }
+
+  .stat-value {
+    font-family: var(--font-display);
+    font-size: 32px; font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-label { font-size: 13px; color: var(--text-muted); }
+
+  /* ─── FEATURES GRID ───────────────────────────────────── */
+  .section { padding: 0 40px 60px; }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 28px; font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .section-sub { color: var(--text-muted); margin-bottom: 32px; font-size: 15px; }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .feat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .feat-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,0.05), transparent);
+    opacity: 0; transition: opacity 0.25s;
+  }
+
+  .feat-card:hover { border-color: rgba(201,168,76,0.4); transform: translateY(-3px); }
+  .feat-card:hover::before { opacity: 1; }
+
+  .feat-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin-bottom: 16px;
+  }
+
+  .feat-icon.gold { background: var(--gold-dim); }
+  .feat-icon.emerald { background: var(--emerald-dim); }
+  .feat-icon.sky { background: var(--sky-dim); }
+  .feat-icon.coral { background: rgba(255,107,107,0.12); }
+  .feat-icon.purple { background: rgba(167,139,250,0.12); }
+  .feat-icon.orange { background: rgba(251,146,60,0.12); }
+
+  .feat-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  .feat-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+  .feat-badge {
+    display: inline-block; margin-top: 16px;
+    font-size: 11px; font-weight: 600;
+    padding: 4px 10px; border-radius: 6px;
+    background: var(--gold-dim); color: var(--gold);
+    font-family: var(--font-mono);
+    letter-spacing: 0.05em;
+  }
+
+  /* ─── MONEY HEALTH SCORE PAGE ─────────────────────────── */
+  .score-layout {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 0;
+    flex: 1;
+  }
+
+  .score-sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 40px;
+    overflow-y: auto;
+  }
+
+  .score-main {
+    padding: 40px;
+    overflow-y: auto;
+  }
+
+  .form-section { margin-bottom: 32px; }
+  .form-label {
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .input-group {
+    display: flex; flex-direction: column; gap: 6px;
+    margin-bottom: 0;
+  }
+
+  .input-label { font-size: 12px; color: var(--text-muted); }
+
+  .input-wrap {
+    position: relative;
+    display: flex; align-items: center;
+  }
+
+  .input-prefix {
+    position: absolute; left: 12px;
+    font-size: 13px; color: var(--text-muted);
+    font-family: var(--font-mono);
+    pointer-events: none;
+  }
+
+  input, select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  input:focus, select:focus {
+    outline: none;
+    border-color: rgba(201,168,76,0.5);
+    background: var(--surface);
+  }
+
+  .input-with-prefix input { padding-left: 26px; }
+
+  select option { background: var(--card); }
+
+  .range-wrap {
+    display: flex; flex-direction: column; gap: 4px;
+  }
+
+  input[type=range] {
+    padding: 0;
+    height: 4px;
+    border: none;
+    accent-color: var(--gold);
+    background: var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .range-labels {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--text-dim);
+  }
+
+  .submit-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--gold), #9a6e20);
+    color: #0a0a0f;
+    border: none; border-radius: 12px;
+    padding: 15px;
+    font-size: 15px; font-weight: 700;
+    font-family: var(--font-body);
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+    letter-spacing: 0.02em;
+  }
+
+  .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(201,168,76,0.4); }
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* ─── SCORE DISPLAY ───────────────────────────────────── */
+  .score-hero {
+    text-align: center;
+    padding: 40px 20px;
+    margin-bottom: 32px;
+  }
+
+  .score-ring-wrap {
+    position: relative;
+    width: 180px; height: 180px;
+    margin: 0 auto 20px;
+  }
+
+  .score-ring-svg {
+    width: 180px; height: 180px;
+    transform: rotate(-90deg);
+  }
+
+  .score-ring-bg {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 12;
+  }
+
+  .score-ring-fill {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 12;
+    stroke-linecap: round;
+    stroke-dasharray: 408;
+    stroke-dashoffset: 408;
+    transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .score-ring-fill.emerald { stroke: var(--emerald); }
+  .score-ring-fill.coral { stroke: var(--coral); }
+
+  .score-center {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+
+  .score-number {
+    font-family: var(--font-display);
+    font-size: 52px; font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .score-label-sm { font-size: 12px; color: var(--text-muted); }
+
+  .score-grade {
+    font-family: var(--font-display);
+    font-size: 24px; font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .score-tagline { font-size: 14px; color: var(--text-muted); max-width: 340px; margin: 0 auto; }
+
+  /* ─── DIMENSION BARS ──────────────────────────────────── */
+  .dimensions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .dim-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+
+  .dim-header {
+    display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 12px;
+  }
+
+  .dim-name { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .dim-score-num { font-size: 20px; font-weight: 700; font-family: var(--font-display); }
+
+  .dim-bar-track {
+    height: 6px; background: var(--border);
+    border-radius: 4px; overflow: hidden;
+  }
+
+  .dim-bar-fill {
+    height: 100%; border-radius: 4px;
+    background: var(--gold);
+    transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .dim-bar-fill.emerald { background: var(--emerald); }
+  .dim-bar-fill.coral { background: var(--coral); }
+  .dim-bar-fill.sky { background: var(--sky); }
+  .dim-bar-fill.purple { background: #a78bfa; }
+  .dim-bar-fill.orange { background: #fb923c; }
+
+  .dim-detail { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+
+  /* ─── AI ANALYSIS BOX ─────────────────────────────────── */
+  .ai-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+
+  .ai-box-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(201,168,76,0.05);
+  }
+
+  .ai-avatar {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--gold), #7a5010);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+
+  .ai-name { font-size: 14px; font-weight: 600; }
+  .ai-status { font-size: 11px; color: var(--emerald); display: flex; align-items: center; gap: 4px; }
+  .ai-dot { width: 6px; height: 6px; background: var(--emerald); border-radius: 50%; animation: pulse 2s infinite; }
+
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  .ai-body { padding: 20px; }
+
+  .ai-text {
+    font-size: 14px; line-height: 1.8;
+    color: var(--text);
+    white-space: pre-wrap;
+    min-height: 60px;
+  }
+
+  .loading-dots::after {
+    content: '...';
+    animation: dots 1.2s steps(4, end) infinite;
+  }
+
+  @keyframes dots {
+    0%   { content: ''; }
+    25%  { content: '.'; }
+    50%  { content: '..'; }
+    75%  { content: '...'; }
+  }
+
+  /* ─── FIRE PLANNER ────────────────────────────────────── */
+  .fire-layout {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 0; flex: 1;
+  }
+
+  .fire-sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 40px;
+    overflow-y: auto;
+  }
+
+  .fire-main { padding: 40px; overflow-y: auto; }
+
+  .fire-hero {
+    margin-bottom: 32px;
+  }
+
+  .fire-meter {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+
+  .fire-age-display {
+    font-family: var(--font-display);
+    font-size: 64px; font-weight: 900;
+    color: var(--emerald); line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .fire-age-label { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
+
+  .fire-timeline {
+    display: flex; gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden;
+    font-size: 12px;
+  }
+
+  .fire-tl-item {
+    flex: 1; padding: 10px 8px;
+    text-align: center;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .fire-tl-item:last-child { border-right: none; }
+  .fire-tl-val { font-weight: 700; color: var(--gold); font-family: var(--font-mono); }
+  .fire-tl-key { color: var(--text-dim); font-size: 10px; margin-top: 2px; }
+
+  /* ─── ROADMAP ─────────────────────────────────────────── */
+  .roadmap {
+    position: relative;
+    padding-left: 32px;
+  }
+
+  .roadmap::before {
+    content: '';
+    position: absolute; left: 11px; top: 0; bottom: 0;
+    width: 2px; background: linear-gradient(to bottom, var(--gold), var(--emerald), var(--sky));
+    border-radius: 2px;
+  }
+
+  .roadmap-phase {
+    position: relative;
+    margin-bottom: 28px;
+  }
+
+  .roadmap-dot {
+    position: absolute; left: -31px; top: 6px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; color: var(--gold);
+    font-weight: 700;
+  }
+
+  .roadmap-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    transition: border-color 0.2s;
+  }
+
+  .roadmap-card:hover { border-color: rgba(201,168,76,0.3); }
+
+  .roadmap-phase-label {
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 6px;
+    font-family: var(--font-mono);
+  }
+
+  .roadmap-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+
+  .roadmap-items {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+
+  .roadmap-item {
+    display: flex; justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: var(--surface);
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  .roadmap-item-label { color: var(--text-muted); }
+  .roadmap-item-val { font-weight: 600; font-family: var(--font-mono); color: var(--emerald); }
+
+  /* ─── CHAT INTERFACE ──────────────────────────────────── */
+  .chat-layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 0; flex: 1;
+    height: calc(100vh - 73px);
+  }
+
+  .chat-sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+
+  .chat-sidebar-header {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .chat-sidebar-title {
+    font-size: 12px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .event-list { overflow-y: auto; padding: 12px; flex: 1; }
+
+  .event-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px;
+    border-radius: 10px; cursor: pointer;
+    transition: all 0.2s; margin-bottom: 4px;
+    border: 1px solid transparent;
+  }
+
+  .event-item:hover { background: var(--card); }
+  .event-item.active { background: var(--gold-dim); border-color: rgba(201,168,76,0.3); }
+
+  .event-emoji { font-size: 20px; }
+  .event-name { font-size: 14px; font-weight: 500; }
+  .event-desc { font-size: 11px; color: var(--text-muted); }
+
+  .chat-main {
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+
+  .chat-topbar {
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 14px;
+    background: var(--surface);
+  }
+
+  .chat-topbar-info { flex: 1; }
+  .chat-topbar-name { font-size: 15px; font-weight: 600; }
+  .chat-topbar-sub { font-size: 12px; color: var(--text-muted); }
+
+  .messages {
+    flex: 1; overflow-y: auto;
+    padding: 28px;
+    display: flex; flex-direction: column; gap: 20px;
+  }
+
+  .message { display: flex; gap: 12px; max-width: 80%; }
+  .message.user { flex-direction: row-reverse; align-self: flex-end; }
+
+  .msg-avatar {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--gold-dim); border: 1px solid rgba(201,168,76,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+
+  .msg-avatar.user-av {
+    background: var(--sky-dim); border-color: rgba(94,168,255,0.3);
+  }
+
+  .msg-bubble {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px 16px 16px 4px;
+    padding: 14px 18px;
+    font-size: 14px; line-height: 1.7;
+    max-width: 100%;
+  }
+
+  .message.user .msg-bubble {
+    background: var(--sky-dim);
+    border-color: rgba(94,168,255,0.2);
+    border-radius: 16px 16px 4px 16px;
+    color: var(--text);
+  }
+
+  .chat-input-area {
+    padding: 20px 28px;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 12px; align-items: flex-end;
+  }
+
+  .chat-input {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    resize: none; min-height: 52px; max-height: 140px;
+    transition: border-color 0.2s;
+    overflow-y: auto;
+  }
+
+  .chat-input:focus { outline: none; border-color: rgba(201,168,76,0.4); }
+
+  .send-btn {
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, var(--gold), #9a6e20);
+    border: none; border-radius: 12px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; transition: all 0.2s; flex-shrink: 0;
+  }
+  .send-btn:hover { transform: scale(1.05); box-shadow: 0 4px 20px rgba(201,168,76,0.3); }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ─── SUGGESTION CHIPS ────────────────────────────────── */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 28px 16px; }
+
+  .chip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 7px 14px;
+    font-size: 12px; color: var(--text-muted);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .chip:hover { border-color: var(--gold); color: var(--gold); background: var(--gold-dim); }
+
+  /* ─── SCROLLBAR ───────────────────────────────────────── */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* ─── PLACEHOLDER STATES ──────────────────────────────── */
+  .placeholder-state {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    height: 100%; padding: 60px;
+    text-align: center; color: var(--text-muted);
+  }
+
+  .placeholder-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+  .placeholder-title { font-size: 18px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  .placeholder-desc { font-size: 14px; max-width: 320px; line-height: 1.6; }
+
+  /* ─── TAG CHIPS ───────────────────────────────────────── */
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 6px;
+    font-size: 11px; font-weight: 600;
+    font-family: var(--font-mono);
+  }
+  .tag.gold { background: var(--gold-dim); color: var(--gold); }
+  .tag.emerald { background: var(--emerald-dim); color: var(--emerald); }
+  .tag.coral { background: rgba(255,107,107,0.12); color: var(--coral); }
+  .tag.sky { background: var(--sky-dim); color: var(--sky); }
+
+  /* Divider */
+  .divider { height: 1px; background: var(--border); margin: 24px 0; }
+
+  /* ─── PROFILE INPUTS for FIRE ─────────────────────────── */
+  .sidebar-title {
+    font-family: var(--font-display);
+    font-size: 22px; font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .sidebar-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 28px; }
+
+  /* ─── RESPONSIVE HELPER ───────────────────────────────── */
+  @media (max-width: 900px) {
+    .features-grid { grid-template-columns: 1fr 1fr; }
+    nav { padding: 14px 20px; }
+    .score-layout, .fire-layout, .chat-layout { grid-template-columns: 1fr; }
+    .chat-layout { height: auto; }
+    .chat-sidebar { display: none; }
+  }
+
+  /* ─── FADE IN ─────────────────────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-up { animation: fadeUp 0.5s ease forwards; }
+
+  /* section heading */
+  .page-heading {
+    padding: 32px 40px 0;
+    margin-bottom: 28px;
+  }
+
+  .page-heading h2 {
+    font-family: var(--font-display);
+    font-size: 28px; font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .page-heading p { font-size: 14px; color: var(--text-muted); }
+
+  /* ─── RECOMMENDATION CARDS ────────────────────────────── */
+  .reco-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .reco-card {
+    display: flex; gap: 16px; align-items: flex-start;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px 20px;
+    transition: border-color 0.2s;
+  }
+  .reco-card:hover { border-color: rgba(201,168,76,0.3); }
+
+  .reco-icon-wrap {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+
+  .reco-content { flex: 1; }
+  .reco-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .reco-detail { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+  .priority-badge {
+    font-size: 10px; font-weight: 700;
+    padding: 3px 8px; border-radius: 5px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+  .priority-badge.high { background: rgba(255,107,107,0.15); color: var(--coral); }
+  .priority-badge.medium { background: var(--gold-dim); color: var(--gold); }
+  .priority-badge.low { background: var(--emerald-dim); color: var(--emerald); }
+
+  /* welcome screen bubbles */
+  .welcome-features {
+    display: flex; flex-direction: column; gap: 12px;
+    margin-bottom: 28px;
+  }
+  .wf-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px; cursor: pointer;
+    transition: all 0.2s;
+    font-size: 14px;
+  }
+  .wf-item:hover { border-color: rgba(201,168,76,0.3); background: var(--gold-dim); }
+  .wf-icon { font-size: 22px; }
+
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#" onclick="showPage('home')">
+    <div class="logo-icon">₹</div>
+    AarthSaathi
+  </a>
+  <div class="nav-tabs">
+    <button class="nav-tab active" id="tab-home" onclick="showPage('home')">Home</button>
+    <button class="nav-tab" id="tab-score" onclick="showPage('score')">Health Score</button>
+    <button class="nav-tab" id="tab-fire" onclick="showPage('fire')">FIRE Planner</button>
+    <button class="nav-tab" id="tab-advisor" onclick="showPage('advisor')">Life Advisor</button>
+  </div>
+  <span class="nav-tag">✦ AI-Powered</span>
+</nav>
+
+<div class="app">
+
+<!-- ════════════════════════════════════════════
+     HOME PAGE
+════════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <div class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-eyebrow">India's AI Financial Mentor</div>
+    <h1 class="hero-title">Turn confusion into <em>confident</em> investing</h1>
+    <p class="hero-sub">Financial advisors charge ₹25,000/year and only serve HNIs. AarthSaathi brings the same expertise to 95% of Indians — completely free.</p>
+    <div class="hero-cta">
+      <button class="btn-primary" onclick="showPage('score')">📊 Check My Money Health</button>
+      <button class="btn-ghost" onclick="showPage('fire')">🔥 Plan My FIRE Journey</button>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-value">95%</div>
+      <div class="stat-label">Indians without a financial plan</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">₹25K+</div>
+      <div class="stat-label">Annual advisor cost for HNIs only</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">5 min</div>
+      <div class="stat-label">To get your complete Money Health Score</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">₹0</div>
+      <div class="stat-label">Cost of AarthSaathi — forever</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Everything you need, in one place</div>
+    <div class="section-sub">Six powerful AI tools built for the modern Indian investor</div>
+    <div class="features-grid">
+
+      <div class="feat-card" onclick="showPage('score')">
+        <div class="feat-icon gold">💊</div>
+        <div class="feat-title">Money Health Score</div>
+        <div class="feat-desc">5-minute onboarding flow. Get scored across 6 dimensions — emergency fund, insurance, investments, debt, tax, retirement.</div>
+        <div class="feat-badge">↗ Try it now</div>
+      </div>
+
+      <div class="feat-card" onclick="showPage('fire')">
+        <div class="feat-icon emerald">🔥</div>
+        <div class="feat-title">FIRE Path Planner</div>
+        <div class="feat-desc">Input your numbers. AI builds a month-by-month roadmap: SIP targets, asset allocation, insurance gaps, tax moves.</div>
+        <div class="feat-badge">↗ Plan FIRE</div>
+      </div>
+
+      <div class="feat-card" onclick="showPage('advisor')">
+        <div class="feat-icon sky">🎯</div>
+        <div class="feat-title">Life Event Advisor</div>
+        <div class="feat-desc">Got a bonus? Having a baby? Got married? AI advisor handles your financial decisions — personalized to your exact situation.</div>
+        <div class="feat-badge">↗ Get advice</div>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-icon coral">📄</div>
+        <div class="feat-title">Tax Wizard</div>
+        <div class="feat-desc">Upload Form 16. AI finds every deduction you're missing, models old vs new regime, and ranks tax-saving options.</div>
+        <div class="feat-badge">Coming Soon</div>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-icon purple">💑</div>
+        <div class="feat-title">Couple's Money Planner</div>
+        <div class="feat-desc">India's first AI joint financial planner — optimize HRA claims, NPS matching, SIP splits, insurance across two incomes.</div>
+        <div class="feat-badge">Coming Soon</div>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-icon orange">🔬</div>
+        <div class="feat-title">MF Portfolio X-Ray</div>
+        <div class="feat-desc">Upload CAMS statement. Get true XIRR, overlap analysis, expense ratio drag, and benchmark comparison in 10 seconds.</div>
+        <div class="feat-badge">Coming Soon</div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════════════════
+     MONEY HEALTH SCORE PAGE
+════════════════════════════════════════════ -->
+<div class="page" id="page-score">
+<div class="score-layout" style="flex:1">
+
+  <!-- SIDEBAR: Input Form -->
+  <div class="score-sidebar">
+    <div class="sidebar-title">Money Health<br>Score</div>
+    <div class="sidebar-sub">Fill in your details for a comprehensive financial wellness assessment across 6 dimensions.</div>
+
+    <!-- Basic Info -->
+    <div class="form-section">
+      <span class="form-label">👤 Basic Profile</span>
+      <div class="form-grid">
+        <div class="input-group">
+          <span class="input-label">Age</span>
+          <input type="number" id="s-age" placeholder="28" value="28" min="18" max="65">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Dependents</span>
+          <select id="s-dep">
+            <option value="0">None</option>
+            <option value="1">1</option>
+            <option value="2" selected>2</option>
+            <option value="3">3+</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Income & Expenses -->
+    <div class="form-section">
+      <span class="form-label">💰 Income & Expenses</span>
+      <div class="form-grid">
+        <div class="input-group">
+          <span class="input-label">Monthly Income (₹)</span>
+          <input type="number" id="s-income" placeholder="75000" value="75000">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Monthly Expenses (₹)</span>
+          <input type="number" id="s-expense" placeholder="45000" value="45000">
+        </div>
+      </div>
+    </div>
+
+    <!-- Emergency Fund -->
+    <div class="form-section">
+      <span class="form-label">🛡️ Emergency & Insurance</span>
+      <div class="form-grid">
+        <div class="input-group">
+          <span class="input-label">Emergency Fund (₹)</span>
+          <input type="number" id="s-emergency" placeholder="90000" value="90000">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Life Cover (₹ Lakh)</span>
+          <input type="number" id="s-life" placeholder="50" value="50">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Health Cover (₹ Lakh)</span>
+          <input type="number" id="s-health" placeholder="5" value="5">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Total Debt EMI (₹)</span>
+          <input type="number" id="s-emi" placeholder="8000" value="8000">
+        </div>
+      </div>
+    </div>
+
+    <!-- Investments -->
+    <div class="form-section">
+      <span class="form-label">📈 Investments</span>
+      <div class="form-grid">
+        <div class="input-group">
+          <span class="input-label">Monthly SIP (₹)</span>
+          <input type="number" id="s-sip" placeholder="5000" value="5000">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Portfolio Value (₹)</span>
+          <input type="number" id="s-portfolio" placeholder="200000" value="200000">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Equity %</span>
+          <input type="number" id="s-equity" placeholder="60" value="60" min="0" max="100">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Tax Saved via 80C (₹)</span>
+          <input type="number" id="s-80c" placeholder="100000" value="100000">
+        </div>
+      </div>
+    </div>
+
+    <button class="submit-btn" id="score-btn" onclick="generateScore()">
+      ✦ Calculate My Score
+    </button>
+  </div>
+
+  <!-- MAIN: Results -->
+  <div class="score-main" id="score-results">
+    <div class="placeholder-state" id="score-placeholder">
+      <div class="placeholder-icon">💊</div>
+      <div class="placeholder-title">Your Financial Health Score</div>
+      <div class="placeholder-desc">Fill in your details on the left and click "Calculate My Score" to get a comprehensive assessment across 6 key dimensions.</div>
+    </div>
+    <!-- Results injected here -->
+  </div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     FIRE PLANNER PAGE
+════════════════════════════════════════════ -->
+<div class="page" id="page-fire">
+<div class="fire-layout" style="flex:1">
+
+  <div class="fire-sidebar">
+    <div class="sidebar-title">FIRE Path<br>Planner 🔥</div>
+    <div class="sidebar-sub">Financial Independence, Retire Early. Enter your details and get a personalized month-by-month roadmap.</div>
+
+    <div class="form-section">
+      <span class="form-label">👤 You</span>
+      <div class="form-grid">
+        <div class="input-group">
+          <span class="input-label">Current Age</span>
+          <input type="number" id="f-age" value="30" min="20" max="55">
+        </div>
+        <div class="input-group">
+          <span class="input-label">FIRE Target Age</span>
+          <input type="number" id="f-fire-age" value="45" min="30" max="65">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <span class="form-label">💰 Finances</span>
+      <div class="form-grid">
+        <div class="input-group">
+          <span class="input-label">Monthly Income (₹)</span>
+          <input type="number" id="f-income" value="120000">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Monthly Expenses (₹)</span>
+          <input type="number" id="f-expense" value="60000">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Existing Investments (₹)</span>
+          <input type="number" id="f-existing" value="500000">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Monthly SIP (₹)</span>
+          <input type="number" id="f-sip" value="30000">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <span class="form-label">🎯 Goals</span>
+      <div style="display:flex; flex-direction:column; gap:10px">
+        <div class="input-group">
+          <span class="input-label">Expected Lifestyle Expense/mo (₹)</span>
+          <input type="number" id="f-retire-expense" value="80000">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Risk Appetite</span>
+          <select id="f-risk">
+            <option value="aggressive">Aggressive (80% Equity)</option>
+            <option value="moderate" selected>Moderate (60% Equity)</option>
+            <option value="conservative">Conservative (40% Equity)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <button class="submit-btn" id="fire-btn" onclick="generateFIRE()">
+      🔥 Build My FIRE Roadmap
+    </button>
+  </div>
+
+  <div class="fire-main" id="fire-results">
+    <div class="placeholder-state" id="fire-placeholder">
+      <div class="placeholder-icon">🔥</div>
+      <div class="placeholder-title">Your FIRE Roadmap</div>
+      <div class="placeholder-desc">Enter your financial details on the left and let AI build your personalized path to Financial Independence.</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     LIFE EVENT ADVISOR PAGE
+════════════════════════════════════════════ -->
+<div class="page" id="page-advisor">
+<div class="chat-layout" style="flex:1">
+
+  <!-- Event Sidebar -->
+  <div class="chat-sidebar">
+    <div class="chat-sidebar-header">
+      <div class="chat-sidebar-title">Select Life Event</div>
+    </div>
+    <div class="event-list">
+      <div class="event-item active" id="evt-bonus" onclick="selectEvent('bonus')">
+        <div class="event-emoji">💸</div>
+        <div>
+          <div class="event-name">Annual Bonus</div>
+          <div class="event-desc">How to optimally deploy it</div>
+        </div>
+      </div>
+      <div class="event-item" id="evt-marriage" onclick="selectEvent('marriage')">
+        <div class="event-emoji">💍</div>
+        <div>
+          <div class="event-name">Getting Married</div>
+          <div class="event-desc">Joint finances & planning</div>
+        </div>
+      </div>
+      <div class="event-item" id="evt-baby" onclick="selectEvent('baby')">
+        <div class="event-emoji">👶</div>
+        <div>
+          <div class="event-name">New Baby</div>
+          <div class="event-desc">Education fund & insurance</div>
+        </div>
+      </div>
+      <div class="event-item" id="evt-inheritance" onclick="selectEvent('inheritance')">
+        <div class="event-emoji">🏦</div>
+        <div>
+          <div class="event-name">Inheritance</div>
+          <div class="event-desc">Lump-sum deployment strategy</div>
+        </div>
+      </div>
+      <div class="event-item" id="evt-job" onclick="selectEvent('job')">
+        <div class="event-emoji">💼</div>
+        <div>
+          <div class="event-name">New Job / Raise</div>
+          <div class="event-desc">Salary restructuring & savings</div>
+        </div>
+      </div>
+      <div class="event-item" id="evt-home" onclick="selectEvent('home')">
+        <div class="event-emoji">🏠</div>
+        <div>
+          <div class="event-name">Buying a Home</div>
+          <div class="event-desc">Down payment & EMI planning</div>
+        </div>
+      </div>
+      <div class="event-item" id="evt-retire" onclick="selectEvent('retire')">
+        <div class="event-emoji">🌅</div>
+        <div>
+          <div class="event-name">Near Retirement</div>
+          <div class="event-desc">Corpus & withdrawal strategy</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Main -->
+  <div class="chat-main">
+    <div class="chat-topbar">
+      <div class="ai-avatar" style="width:40px;height:40px;font-size:20px">🤖</div>
+      <div class="chat-topbar-info">
+        <div class="chat-topbar-name">AarthSaathi AI Advisor</div>
+        <div class="chat-topbar-sub" id="advisor-event-label">Life Event: Annual Bonus</div>
+      </div>
+      <span class="tag emerald">● Live</span>
+    </div>
+
+    <div class="messages" id="chat-messages">
+      <!-- Welcome message -->
+      <div class="message">
+        <div class="msg-avatar">🤖</div>
+        <div class="msg-bubble">
+          <strong>Namaste! 🙏</strong><br><br>
+          I'm your AarthSaathi — India's AI-powered financial mentor. I understand the challenges of navigating finances without professional guidance.<br><br>
+          You've selected <strong>Annual Bonus</strong> as your life event. Tell me about your situation — your bonus amount, existing investments, and goals — and I'll give you a personalized deployment strategy.<br><br>
+          <em>Or just start with a quick question!</em>
+        </div>
+      </div>
+    </div>
+
+    <div class="chips" id="chat-chips">
+      <div class="chip" onclick="sendChip(this)">I got ₹3L bonus. What to do?</div>
+      <div class="chip" onclick="sendChip(this)">Should I prepay my home loan?</div>
+      <div class="chip" onclick="sendChip(this)">Lump sum vs SIP for bonus?</div>
+      <div class="chip" onclick="sendChip(this)">Save tax on bonus</div>
+    </div>
+
+    <div class="chat-input-area">
+      <textarea class="chat-input" id="chat-input" placeholder="Ask anything about your finances..." rows="1"
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"
+        oninput="autoResize(this)"></textarea>
+      <button class="send-btn" id="send-btn" onclick="sendMessage()">↑</button>
+    </div>
+  </div>
+</div>
+</div>
+
+</div><!-- end .app -->
+
+<script>
+// ─── STATE ────────────────────────────────────────────────
+let currentEvent = 'bonus';
+let chatHistory = [];
+let isLoading = false;
+
+const eventLabels = {
+  bonus: 'Annual Bonus', marriage: 'Getting Married',
+  baby: 'New Baby', inheritance: 'Inheritance',
+  job: 'New Job / Raise', home: 'Buying a Home', retire: 'Near Retirement'
+};
+
+const eventChips = {
+  bonus: ['I got ₹3L bonus. What to do?', 'Should I prepay my home loan?', 'Lump sum vs SIP for bonus?', 'Save tax on bonus'],
+  marriage: ['How to merge finances?', 'Joint account or separate?', 'HRA optimization for couple', 'Combined insurance planning'],
+  baby: ['How much for education fund?', 'Term insurance now?', 'Best investment for child', 'Sukanya Samriddhi vs MF'],
+  inheritance: ['Got ₹50L suddenly. Help!', 'Debt vs equity split?', 'Real estate or mutual funds?', 'Tax on inheritance'],
+  job: ['30% salary hike — what next?', 'New salary structure tips', 'Increase SIP or lumpsum?', 'NPS vs EPF decision'],
+  home: ['Rent vs buy analysis', 'How much down payment?', 'Home loan tax benefits', '20-year vs 15-year EMI'],
+  retire: ['How much corpus needed?', 'SWP strategy explained', 'When to shift to debt?', 'Annuity or mutual fund?']
+};
+
+// ─── NAVIGATION ──────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ─── MONEY HEALTH SCORE ───────────────────────────────────
+async function generateScore() {
+  const btn = document.getElementById('score-btn');
+  btn.disabled = true; btn.textContent = '⏳ Analysing…';
+
+  const age = +document.getElementById('s-age').value;
+  const dep = +document.getElementById('s-dep').value;
+  const income = +document.getElementById('s-income').value;
+  const expense = +document.getElementById('s-expense').value;
+  const emergency = +document.getElementById('s-emergency').value;
+  const life = +document.getElementById('s-life').value;
+  const health = +document.getElementById('s-health').value;
+  const emi = +document.getElementById('s-emi').value;
+  const sip = +document.getElementById('s-sip').value;
+  const portfolio = +document.getElementById('s-portfolio').value;
+  const equity = +document.getElementById('s-equity').value;
+  const c80 = +document.getElementById('s-80c').value;
+
+  // Local scoring
+  const dims = computeDimensions({ age, dep, income, expense, emergency, life, health, emi, sip, portfolio, equity, c80 });
+  const totalScore = Math.round(dims.reduce((a, d) => a + d.score, 0) / dims.length);
+
+  renderScoreUI(totalScore, dims);
+
+  // AI analysis
+  const prompt = buildScorePrompt({ age, dep, income, expense, emergency, life, health, emi, sip, portfolio, equity, c80, dims, totalScore });
+  await streamAIAnalysis(prompt, 'score-ai-text');
+
+  btn.disabled = false; btn.textContent = '✦ Recalculate Score';
+}
+
+function computeDimensions(d) {
+  const { age, income, expense, emergency, life, health, emi, sip, portfolio, equity, c80 } = d;
+  const savings = income - expense - emi;
+
+  // 1. Emergency preparedness (6 months expenses)
+  const emergencyTarget = expense * 6;
+  const emerScore = Math.min(100, Math.round((emergency / emergencyTarget) * 100));
+
+  // 2. Insurance coverage
+  const lifeTarget = income * 12 * 10; // 10x annual income
+  const lifeScore = Math.min(100, Math.round((life * 100000 / lifeTarget) * 100));
+  const healthScore = health >= 10 ? 100 : health >= 5 ? 70 : 40;
+  const insuranceScore = Math.round((lifeScore + healthScore) / 2);
+
+  // 3. Investment diversification
+  const equityScore = equity >= 60 && equity <= 80 ? 100 : equity >= 40 ? 75 : 50;
+  const sipRate = sip / income * 100;
+  const sipScore = sipRate >= 20 ? 100 : sipRate >= 15 ? 85 : sipRate >= 10 ? 65 : 45;
+  const investScore = Math.round((equityScore + sipScore) / 2);
+
+  // 4. Debt health
+  const dti = (emi / income) * 100;
+  const debtScore = dti <= 15 ? 100 : dti <= 25 ? 80 : dti <= 35 ? 55 : 30;
+
+  // 5. Tax efficiency
+  const taxScore = c80 >= 150000 ? 100 : c80 >= 100000 ? 75 : c80 >= 50000 ? 55 : 35;
+
+  // 6. Retirement readiness
+  const yearsLeft = Math.max(1, 60 - age);
+  const retireTarget = expense * 12 * 25; // 25x rule
+  const futureValue = portfolio * Math.pow(1.12, yearsLeft) + sip * 12 * ((Math.pow(1.12, yearsLeft) - 1) / 0.12);
+  const retireScore = Math.min(100, Math.round((futureValue / retireTarget) * 100));
+
+  return [
+    { name: 'Emergency Fund', icon: '🛡️', score: emerScore, color: 'gold', detail: `₹${(emergency/1000).toFixed(0)}K of ₹${(emergencyTarget/1000).toFixed(0)}K target` },
+    { name: 'Insurance', icon: '❤️', score: insuranceScore, color: 'coral', detail: `₹${life}L life · ₹${health}L health` },
+    { name: 'Investments', icon: '📈', score: investScore, color: 'emerald', detail: `${sipRate.toFixed(1)}% savings rate · ${equity}% equity` },
+    { name: 'Debt Health', icon: '💳', score: debtScore, color: 'sky', detail: `${dti.toFixed(1)}% debt-to-income ratio` },
+    { name: 'Tax Efficiency', icon: '🧾', score: taxScore, color: 'purple', detail: `₹${(c80/1000).toFixed(0)}K of ₹150K 80C limit` },
+    { name: 'Retirement', icon: '🌅', score: Math.min(100, retireScore), color: 'orange', detail: `Projected ₹${(futureValue/100000).toFixed(1)}L corpus` }
+  ];
+}
+
+function getGrade(score) {
+  if (score >= 85) return { grade: 'Excellent', tag: '🏆', class: 'emerald', tagline: "You're in the top tier of financially prepared Indians." };
+  if (score >= 70) return { grade: 'Good', tag: '✅', class: 'sky', tagline: "Solid foundation. A few tweaks and you'll be excellent." };
+  if (score >= 55) return { grade: 'Average', tag: '⚡', class: 'gold', tagline: "Room to grow. Let's plug the gaps together." };
+  if (score >= 40) return { grade: 'Needs Work', tag: '⚠️', class: 'coral', tagline: "Don't worry — most Indians are here. Let's fix this." };
+  return { grade: 'Critical', tag: '🚨', class: 'coral', tagline: "Immediate action needed. I'll guide you step by step." };
+}
+
+function renderScoreUI(totalScore, dims) {
+  const g = getGrade(totalScore);
+  const circumference = 408;
+  const offset = circumference - (circumference * totalScore / 100);
+
+  const html = `
+    <div class="fade-up">
+      <div class="score-hero">
+        <div class="score-ring-wrap">
+          <svg class="score-ring-svg" viewBox="0 0 180 180">
+            <circle class="score-ring-bg" cx="90" cy="90" r="65"/>
+            <circle class="score-ring-fill ${totalScore >= 70 ? 'emerald' : totalScore >= 50 ? '' : 'coral'}"
+              id="score-ring" cx="90" cy="90" r="65"/>
+          </svg>
+          <div class="score-center">
+            <div class="score-number" id="score-num">0</div>
+            <div class="score-label-sm">/ 100</div>
+          </div>
+        </div>
+        <div class="score-grade">${g.tag} ${g.grade}</div>
+        <div class="score-tagline">${g.tagline}</div>
+      </div>
+
+      <div class="dimensions-grid" id="dims-grid">
+        ${dims.map(d => `
+          <div class="dim-card">
+            <div class="dim-header">
+              <div class="dim-name">${d.icon} ${d.name}</div>
+              <div class="dim-score-num" style="color:${getColorVar(d.color)}">${d.score}</div>
+            </div>
+            <div class="dim-bar-track">
+              <div class="dim-bar-fill ${d.color}" id="bar-${d.name.replace(/\s/g,'')}" style="width:0%"></div>
+            </div>
+            <div class="dim-detail">${d.detail}</div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="ai-box">
+        <div class="ai-box-header">
+          <div class="ai-avatar">🤖</div>
+          <div>
+            <div class="ai-name">AarthSaathi AI Analysis</div>
+            <div class="ai-status"><div class="ai-dot"></div> Generating your personalized plan</div>
+          </div>
+        </div>
+        <div class="ai-body">
+          <div class="ai-text loading-dots" id="score-ai-text"> </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('score-placeholder').style.display = 'none';
+  document.getElementById('score-results').innerHTML = html;
+
+  // Animate ring
+  setTimeout(() => {
+    document.getElementById('score-ring').style.strokeDashoffset = offset;
+    animateCounter('score-num', 0, totalScore, 1200);
+    dims.forEach(d => {
+      setTimeout(() => {
+        const bar = document.getElementById('bar-' + d.name.replace(/\s/g,''));
+        if (bar) bar.style.width = d.score + '%';
+      }, 200);
+    });
+  }, 100);
+}
+
+function getColorVar(c) {
+  const map = { gold: '#c9a84c', emerald: '#2ecc8a', coral: '#ff6b6b', sky: '#5ea8ff', purple: '#a78bfa', orange: '#fb923c' };
+  return map[c] || '#c9a84c';
+}
+
+function animateCounter(id, start, end, duration) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const range = end - start;
+  const startTime = performance.now();
+  const update = (currentTime) => {
+    const elapsed = currentTime - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.round(start + range * eased);
+    if (progress < 1) requestAnimationFrame(update);
+  };
+  requestAnimationFrame(update);
+}
+
+function buildScorePrompt(d) {
+  const dimsSummary = d.dims.map(dim => `- ${dim.name}: ${dim.score}/100 (${dim.detail})`).join('\n');
+  return `You are AarthSaathi, India's leading AI financial mentor. Be concise, warm, and practical. Use Indian context (₹, Indian financial products).
+
+User's financial profile:
+- Age: ${d.age}, Dependents: ${d.dep}
+- Monthly Income: ₹${d.income.toLocaleString('en-IN')}, Expenses: ₹${d.expense.toLocaleString('en-IN')}
+- Emergency Fund: ₹${d.emergency.toLocaleString('en-IN')}
+- Life Insurance: ₹${d.life}L, Health Insurance: ₹${d.health}L
+- Monthly EMI: ₹${d.emi.toLocaleString('en-IN')}, Monthly SIP: ₹${d.sip.toLocaleString('en-IN')}
+- Portfolio Value: ₹${d.portfolio.toLocaleString('en-IN')}, Equity %: ${d.equity}%
+- 80C Tax Saving: ₹${d.c80.toLocaleString('en-IN')}
+
+Dimension Scores (out of 100):
+${dimsSummary}
+
+Overall Money Health Score: ${d.totalScore}/100
+
+Provide a brief but impactful 3-part analysis (use plain text, no markdown):
+1. TOP 2 STRENGTHS (what they're doing well)
+2. TOP 3 PRIORITY ACTIONS (most urgent improvements with specific numbers)
+3. ONE QUICK WIN (something they can do this week)
+
+Keep it under 250 words. Be specific with rupee amounts and product names (like ELSS, NPS, term insurance, etc). End with an encouraging sentence.`;
+}
+
+// ─── FIRE PLANNER ─────────────────────────────────────────
+async function generateFIRE() {
+  const btn = document.getElementById('fire-btn');
+  btn.disabled = true; btn.textContent = '⏳ Calculating…';
+
+  const age = +document.getElementById('f-age').value;
+  const fireAge = +document.getElementById('f-fire-age').value;
+  const income = +document.getElementById('f-income').value;
+  const expense = +document.getElementById('f-expense').value;
+  const existing = +document.getElementById('f-existing').value;
+  const sip = +document.getElementById('f-sip').value;
+  const retireExpense = +document.getElementById('f-retire-expense').value;
+  const risk = document.getElementById('f-risk').value;
+
+  const years = fireAge - age;
+  const corpusNeeded = retireExpense * 12 * 25 * Math.pow(1.06, years); // inflation adjusted
+  const equityPct = risk === 'aggressive' ? 80 : risk === 'moderate' ? 60 : 40;
+  const expectedReturn = (equityPct * 0.12 + (100 - equityPct) * 0.07) / 100;
+  const monthlyReturn = expectedReturn / 12;
+  const months = years * 12;
+
+  const futureExisting = existing * Math.pow(1 + expectedReturn, years);
+  const futureSIP = sip * ((Math.pow(1 + monthlyReturn, months) - 1) / monthlyReturn) * (1 + monthlyReturn);
+  const projected = futureExisting + futureSIP;
+
+  const sipNeeded = (corpusNeeded - futureExisting) * monthlyReturn /
+    ((Math.pow(1 + monthlyReturn, months) - 1) * (1 + monthlyReturn));
+
+  const gap = Math.max(0, sipNeeded - sip);
+  const savingsRate = ((income - expense) / income * 100).toFixed(1);
+  const onTrack = projected >= corpusNeeded * 0.9;
+
+  const html = `
+    <div class="fade-up">
+      <div class="fire-meter">
+        <div class="fire-age-display">${fireAge}</div>
+        <div class="fire-age-label">Your FIRE Target Age — ${years} years from now</div>
+        <div class="fire-timeline">
+          <div class="fire-tl-item">
+            <div class="fire-tl-val">₹${(corpusNeeded/10000000).toFixed(1)}Cr</div>
+            <div class="fire-tl-key">Corpus Needed</div>
+          </div>
+          <div class="fire-tl-item">
+            <div class="fire-tl-val">₹${(projected/10000000).toFixed(1)}Cr</div>
+            <div class="fire-tl-key">Projected Corpus</div>
+          </div>
+          <div class="fire-tl-item">
+            <div class="fire-tl-val">${savingsRate}%</div>
+            <div class="fire-tl-key">Savings Rate</div>
+          </div>
+          <div class="fire-tl-item">
+            <div class="fire-tl-val" style="color:${onTrack?'var(--emerald)':'var(--coral)'}">${onTrack?'✓ On Track':'⚠ Gap'}</div>
+            <div class="fire-tl-key">FIRE Status</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ai-box" style="margin-bottom:24px">
+        <div class="ai-box-header">
+          <div class="ai-avatar">🤖</div>
+          <div>
+            <div class="ai-name">Your FIRE Roadmap by AarthSaathi AI</div>
+            <div class="ai-status"><div class="ai-dot"></div> Building your month-by-month plan</div>
+          </div>
+        </div>
+        <div class="ai-body">
+          <div class="ai-text loading-dots" id="fire-ai-text"> </div>
+        </div>
+      </div>
+
+      <div class="roadmap" id="fire-roadmap-placeholder">
+        <div style="color:var(--text-muted);font-size:14px;padding:20px 0">Loading roadmap phases…</div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('fire-placeholder').style.display = 'none';
+  document.getElementById('fire-results').innerHTML = html;
+
+  const prompt = buildFIREPrompt({ age, fireAge, income, expense, existing, sip, retireExpense, risk, years, corpusNeeded, projected, sipNeeded, gap, onTrack, equityPct });
+  await streamAIAnalysis(prompt, 'fire-ai-text', () => renderFIRERoadmap({ age, years, sip, sipNeeded, gap, equityPct, income, expense, retireExpense, corpusNeeded }));
+
+  btn.disabled = false; btn.textContent = '🔥 Rebuild Roadmap';
+}
+
+function buildFIREPrompt(d) {
+  return `You are AarthSaathi, India's top AI financial planner. Use Indian context, ₹, Indian products.
+
+FIRE Profile:
+- Current age: ${d.age}, FIRE target: ${d.fireAge} (${d.years} years)
+- Monthly income: ₹${d.income.toLocaleString('en-IN')}, Expenses: ₹${d.expense.toLocaleString('en-IN')}
+- Existing corpus: ₹${d.existing.toLocaleString('en-IN')}, Current SIP: ₹${d.sip.toLocaleString('en-IN')}
+- Retirement monthly lifestyle: ₹${d.retireExpense.toLocaleString('en-IN')}
+- Risk profile: ${d.risk} (${d.equityPct}% equity)
+- Corpus needed: ₹${(d.corpusNeeded/10000000).toFixed(2)}Cr
+- Projected corpus: ₹${(d.projected/10000000).toFixed(2)}Cr
+- SIP required: ₹${Math.round(d.sipNeeded).toLocaleString('en-IN')}/month
+- Status: ${d.onTrack ? 'On track ✓' : `Gap of ₹${Math.round(d.gap).toLocaleString('en-IN')}/month`}
+
+Provide a structured FIRE strategy (plain text, no markdown symbols):
+1. SITUATION ASSESSMENT (2 sentences — are they on track, what's the gap)
+2. KEY MILESTONES (3-4 milestones with target year and corpus value)
+3. PORTFOLIO ALLOCATION STRATEGY (phase-wise: accumulation → consolidation → withdrawal)
+4. 3 CRITICAL ACTIONS RIGHT NOW (specific, actionable with amounts)
+5. WITHDRAWAL STRATEGY (SWP plan post-FIRE)
+
+Be specific with Indian investment products: ELSS, Nifty50 Index Fund, PPF, NPS, debt funds, FD laddering. Keep under 300 words.`;
+}
+
+function renderFIRERoadmap(d) {
+  const phases = [
+    {
+      phase: 'Phase 1', label: `Now – Year ${Math.floor(d.years * 0.3)}`,
+      title: '🌱 Foundation Building',
+      items: [
+        { label: 'Monthly SIP Target', val: `₹${Math.round(d.sipNeeded > d.sip ? d.sipNeeded : d.sip).toLocaleString('en-IN')}` },
+        { label: 'Allocation', val: `${d.equityPct}% Equity · ${100-d.equityPct}% Debt` },
+        { label: 'Emergency Fund', val: `₹${(d.expense * 6/1000).toFixed(0)}K` },
+        { label: 'Term Insurance', val: `₹${(d.income * 12 * 10 / 100000).toFixed(0)}L cover` }
+      ]
+    },
+    {
+      phase: 'Phase 2', label: `Year ${Math.floor(d.years * 0.3)} – ${Math.floor(d.years * 0.7)}`,
+      title: '⚡ Acceleration Phase',
+      items: [
+        { label: 'Increase SIP by', val: '10% annually' },
+        { label: 'Corpus Target', val: `₹${(d.corpusNeeded * 0.4 / 100000).toFixed(0)}L by mid-point` },
+        { label: 'Allocation shift', val: `${Math.max(40, d.equityPct-10)}% Equity` },
+        { label: 'NPS contribution', val: '₹50K/year for tax benefit' }
+      ]
+    },
+    {
+      phase: 'Phase 3', label: `Year ${Math.floor(d.years * 0.7)} – ${d.years}`,
+      title: '🎯 Pre-FIRE Consolidation',
+      items: [
+        { label: 'Corpus Target', val: `₹${(d.corpusNeeded / 10000000).toFixed(1)}Cr` },
+        { label: 'Equity reduction', val: '40–50% as safety buffer' },
+        { label: 'Debt fund build-up', val: '3 years of expenses' },
+        { label: 'SWP setup', val: `₹${d.retireExpense.toLocaleString('en-IN')}/month` }
+      ]
+    }
+  ];
+
+  const roadmapHTML = phases.map((p, i) => `
+    <div class="roadmap-phase">
+      <div class="roadmap-dot">${i+1}</div>
+      <div class="roadmap-card">
+        <div class="roadmap-phase-label">${p.phase} · ${p.label}</div>
+        <div class="roadmap-title">${p.title}</div>
+        <div class="roadmap-items">
+          ${p.items.map(item => `
+            <div class="roadmap-item">
+              <span class="roadmap-item-label">${item.label}</span>
+              <span class="roadmap-item-val">${item.val}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  const el = document.getElementById('fire-roadmap-placeholder');
+  if (el) el.innerHTML = roadmapHTML;
+}
+
+// ─── LIFE ADVISOR CHAT ─────────────────────────────────────
+function selectEvent(evt) {
+  currentEvent = evt;
+  document.querySelectorAll('.event-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('evt-' + evt).classList.add('active');
+  document.getElementById('advisor-event-label').textContent = 'Life Event: ' + eventLabels[evt];
+  chatHistory = [];
+
+  // Reset chat
+  document.getElementById('chat-messages').innerHTML = `
+    <div class="message">
+      <div class="msg-avatar">🤖</div>
+      <div class="msg-bubble">
+        <strong>Namaste! 🙏</strong><br><br>
+        You've selected <strong>${eventLabels[evt]}</strong> as your life event.<br><br>
+        I'll give you personalized financial guidance for this specific situation. Tell me a bit about your numbers — income, savings, what you're trying to achieve — and I'll help you make the best decision.<br><br>
+        <em>Or pick a quick question below!</em>
+      </div>
+    </div>
+  `;
+
+  const chips = document.getElementById('chat-chips');
+  chips.innerHTML = (eventChips[evt] || []).map(c => `<div class="chip" onclick="sendChip(this)">${c}</div>`).join('');
+}
+
+function sendChip(el) { document.getElementById('chat-input').value = el.textContent; sendMessage(); }
+
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text || isLoading) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+  isLoading = true;
+  document.getElementById('send-btn').disabled = true;
+
+  appendMessage('user', text);
+  chatHistory.push({ role: 'user', content: text });
+
+  const typingId = 'typing-' + Date.now();
+  const msgs = document.getElementById('chat-messages');
+  msgs.innerHTML += `
+    <div class="message" id="${typingId}">
+      <div class="msg-avatar">🤖</div>
+      <div class="msg-bubble"><span class="loading-dots"></span></div>
+    </div>
+  `;
+  msgs.scrollTop = msgs.scrollHeight;
+
+  try {
+    const systemPrompt = `You are AarthSaathi, India's leading AI financial mentor. Current life event context: ${eventLabels[currentEvent]}.
+
+Be warm, specific, and practical. Always use Indian context:
+- Indian currency (₹, lakhs, crores)
+- Indian tax laws (80C, HRA, NPS, ELSS)
+- Indian investment products (PPF, EPF, Mutual Funds, FD, NPS, Sukanya Samriddhi)
+- Indian insurance (term plans, mediclaim)
+- SEBI regulations
+
+Give concrete advice with numbers. Keep responses concise (under 200 words) but actionable. Use plain text with line breaks for readability.`;
+
+    const messages = chatHistory.slice(-10);
+
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: messages
+      })
+    });
+
+    const data = await resp.json();
+    const reply = data.content?.[0]?.text || 'I apologize, I had trouble processing that. Please try again.';
+
+    document.getElementById(typingId).remove();
+    appendMessage('assistant', reply);
+    chatHistory.push({ role: 'assistant', content: reply });
+
+  } catch (err) {
+    document.getElementById(typingId).remove();
+    appendMessage('assistant', 'Sorry, I encountered an error. Please try again in a moment.');
+  }
+
+  isLoading = false;
+  document.getElementById('send-btn').disabled = false;
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function appendMessage(role, text) {
+  const msgs = document.getElementById('chat-messages');
+  const isUser = role === 'user';
+  msgs.innerHTML += `
+    <div class="message ${isUser ? 'user' : ''}">
+      <div class="msg-avatar ${isUser ? 'user-av' : ''}">${isUser ? '👤' : '🤖'}</div>
+      <div class="msg-bubble">${text.replace(/\n/g, '<br>')}</div>
+    </div>
+  `;
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+// ─── STREAM AI ANALYSIS ───────────────────────────────────
+async function streamAIAnalysis(prompt, targetId, onComplete) {
+  const el = document.getElementById(targetId);
+  if (!el) return;
+  el.classList.remove('loading-dots');
+  el.textContent = '';
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await resp.json();
+    const text = data.content?.[0]?.text || 'Unable to generate analysis. Please try again.';
+
+    // Typewriter effect
+    let i = 0;
+    const type = () => {
+      if (i < text.length) {
+        el.textContent += text[i++];
+        // Scroll into view
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        setTimeout(type, 10);
+      } else {
+        if (onComplete) onComplete();
+      }
+    };
+    type();
+
+  } catch (err) {
+    el.textContent = 'Unable to connect to AI. Please check your connection and try again.';
+    if (onComplete) onComplete();
+  }
+}
+
+// ─── UTILS ───────────────────────────────────────────────
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(140, el.scrollHeight) + 'px';
+}
+</script>
+</body>
+</html>
